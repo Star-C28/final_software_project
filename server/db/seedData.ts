@@ -12,6 +12,7 @@ import {
 } from '../models/index';
 import { CgpaService } from '../services/cgpaService';
 import { GradeService } from '../services/gradeService';
+import { RetakeService } from '../services/retakeService';
 import { parseStudentRoll } from '../utils/rollParser';
 
 interface CurriculumCourseSpec {
@@ -136,11 +137,17 @@ export async function seedDatabase(force = false) {
   const existingUsers = await User.countDocuments();
   const totalCourses = await Course.countDocuments();
   const has2024Student = await Student.findOne({ studentId: '250103' });
+  const has2025Student = await Student.findOne({ studentId: '260101' });
+  const totalStudents = await Student.countDocuments();
   const arifSem7Results = await Result.find({ studentId: '220101', semesterId: '7' });
+  const retake260101 = await Retake.findOne({ studentId: '260101' });
 
   const needsReseed =
     totalCourses < 80 ||
     !has2024Student ||
+    !has2025Student ||
+    totalStudents < 16 ||
+    !retake260101 ||
     arifSem7Results.length < 10;
 
   if (existingUsers > 0 && !force && !needsReseed) {
@@ -210,6 +217,77 @@ export async function seedDatabase(force = false) {
       password: hashedPasswordStudent,
       studentId: '220242',
       currentSemester: 8,
+    },
+    // 10 additional CSE students (2021-22, 2022-23, 2023-24, 2025-26)
+    {
+      name: 'Mahbub Hasan',
+      email: 'mahbub.hasan@student.pust.ac.bd',
+      password: hashedPasswordStudent,
+      studentId: '220103',
+      currentSemester: 8,
+    },
+    {
+      name: 'Tasnim Akter',
+      email: 'tasnim.akter@student.pust.ac.bd',
+      password: hashedPasswordStudent,
+      studentId: '220109',
+      currentSemester: 8,
+    },
+    {
+      name: 'Rakibul Islam',
+      email: 'rakibul.islam@student.pust.ac.bd',
+      password: hashedPasswordStudent,
+      studentId: '220114',
+      currentSemester: 8,
+    },
+    {
+      name: 'Sadia Afrin',
+      email: 'sadia.afrin@student.pust.ac.bd',
+      password: hashedPasswordStudent,
+      studentId: '230105',
+      currentSemester: 6,
+    },
+    {
+      name: 'Mehedi Hasan',
+      email: 'mehedi.hasan@student.pust.ac.bd',
+      password: hashedPasswordStudent,
+      studentId: '230111',
+      currentSemester: 6,
+    },
+    {
+      name: 'Samira Khatun',
+      email: 'samira.khatun@student.pust.ac.bd',
+      password: hashedPasswordStudent,
+      studentId: '230118',
+      currentSemester: 6,
+    },
+    {
+      name: 'Imran Hossain',
+      email: 'imran.hossain@student.pust.ac.bd',
+      password: hashedPasswordStudent,
+      studentId: '240102',
+      currentSemester: 5,
+    },
+    {
+      name: 'Nusrat Sultana',
+      email: 'nusrat.sultana@student.pust.ac.bd',
+      password: hashedPasswordStudent,
+      studentId: '240110',
+      currentSemester: 5,
+    },
+    {
+      name: 'Zihad Rahman',
+      email: 'zihad.rahman@student.pust.ac.bd',
+      password: hashedPasswordStudent,
+      studentId: '260101',
+      currentSemester: 2,
+    },
+    {
+      name: 'Lamia Tabassum',
+      email: 'lamia.tabassum@student.pust.ac.bd',
+      password: hashedPasswordStudent,
+      studentId: '260104',
+      currentSemester: 2,
     },
   ];
 
@@ -394,10 +472,56 @@ export async function seedDatabase(force = false) {
   });
 
   // 2023-2024 Session -> 3rd Year 1st Semester; results up to 4th Semester (2nd Year 2nd Sem)
-  await seedStudentSemesters('240105', [1, 2, 3, 4], 5);
+  await seedStudentSemesters('240105', [1, 2, 3, 4], 5, {
+    'CSE 121': { ct1: 11, ct2: 10, ct3: 8, attendance: 6.5, theoryMarks: 35 },
+  });
 
   // 2024-2025 Session -> 2nd Year 2nd Semester; results up to 3rd Semester (2nd Year 1st Sem)
-  await seedStudentSemesters('250103', [1, 2, 3], 6);
+  await seedStudentSemesters('250103', [1, 2, 3], 6, {
+    'PHY 101': { ct1: 10, ct2: 9, ct3: 7, attendance: 6, theoryMarks: 26 },
+  });
+
+  // Additional 2021-2022 CSE students (up to 7th Semester) with retake/improvement eligibility
+  await seedStudentSemesters('220103', [1, 2, 3, 4, 5, 6, 7], 3, {
+    'CSE 215': { ct1: 8, ct2: 7, ct3: 5, attendance: 5, theoryMarks: 21 },
+    'HUM 201': { ct1: 11, ct2: 10, ct3: 8, attendance: 6.5, theoryMarks: 35 },
+  });
+  await seedStudentSemesters('220109', [1, 2, 3, 4, 5, 6, 7], 8, {
+    'CSE 313': { ct1: 10, ct2: 9, ct3: 7, attendance: 6, theoryMarks: 26 },
+    'CSE 325': { ct1: 11, ct2: 10, ct3: 8, attendance: 6.5, theoryMarks: 35 },
+  });
+  await seedStudentSemesters('220114', [1, 2, 3, 4, 5, 6, 7], 5, {
+    'MAT 101': { ct1: 8, ct2: 7, ct3: 5, attendance: 5, theoryMarks: 21 },
+  });
+
+  // Additional 2022-2023 CSE students (up to 5th Semester) with retake/improvement eligibility
+  await seedStudentSemesters('230105', [1, 2, 3, 4, 5], 2, {
+    'CSE 213': { ct1: 8, ct2: 7, ct3: 5, attendance: 5, theoryMarks: 21 },
+    'EEE 123': { ct1: 11, ct2: 10, ct3: 8, attendance: 6.5, theoryMarks: 35 },
+  });
+  await seedStudentSemesters('230111', [1, 2, 3, 4, 5], 6, {
+    'CSE 315': { ct1: 10, ct2: 9, ct3: 7, attendance: 6, theoryMarks: 26 },
+  });
+  await seedStudentSemesters('230118', [1, 2, 3, 4, 5], 9, {
+    'CSE 121': { ct1: 11, ct2: 10, ct3: 8, attendance: 6.5, theoryMarks: 30 },
+  });
+
+  // Additional 2023-2024 CSE students (up to 4th Semester) with retake/improvement eligibility
+  await seedStudentSemesters('240102', [1, 2, 3, 4], 3, {
+    'PHY 101': { ct1: 8, ct2: 7, ct3: 5, attendance: 5, theoryMarks: 21 },
+    'CSE 225': { ct1: 11, ct2: 10, ct3: 8, attendance: 6.5, theoryMarks: 35 },
+  });
+  await seedStudentSemesters('240110', [1, 2, 3, 4], 7, {
+    'MAT 201': { ct1: 10, ct2: 9, ct3: 7, attendance: 6, theoryMarks: 26 },
+  });
+
+  // 2025-2026 CSE students -> 1st Year 2nd Semester; results up to 1st Semester
+  await seedStudentSemesters('260101', [1], 4, {
+    'EEE 113': { ct1: 11, ct2: 10, ct3: 8, attendance: 6.5, theoryMarks: 35 },
+  });
+  await seedStudentSemesters('260104', [1], 8, {
+    'MAT 101': { ct1: 8, ct2: 7, ct3: 5, attendance: 5, theoryMarks: 21 },
+  });
 
   // Exam Schedules
   const scheduleCSE225 = await ExamSchedule.create({
@@ -439,7 +563,59 @@ export async function seedDatabase(force = false) {
     status: 'Upcoming',
   });
 
-  // Retake Records
+  await ExamSchedule.create({
+    courseId: createdCourseMap.get('MAT 101') || 'c105',
+    courseCode: 'MAT 101',
+    courseName: 'Differential and Integral Calculus',
+    examDate: '2026-12-20',
+    examTime: '10:00 AM - 01:00 PM',
+    room: 'Room 102',
+    registrationOpen: '2026-11-01',
+    registrationDeadline: '2026-12-08',
+    instructions: 'Bring Student ID card and Admit Card.',
+    status: 'Upcoming',
+  });
+
+  await ExamSchedule.create({
+    courseId: createdCourseMap.get('PHY 101') || 'c106',
+    courseCode: 'PHY 101',
+    courseName: 'Engineering Physics-I',
+    examDate: '2026-12-23',
+    examTime: '02:00 PM - 05:00 PM',
+    room: 'Room 201',
+    registrationOpen: '2026-11-01',
+    registrationDeadline: '2026-12-09',
+    instructions: 'Bring Student ID card and Admit Card.',
+    status: 'Upcoming',
+  });
+
+  await ExamSchedule.create({
+    courseId: createdCourseMap.get('EEE 113') || 'c103',
+    courseCode: 'EEE 113',
+    courseName: 'Electrical Circuits and Devices',
+    examDate: '2026-12-24',
+    examTime: '10:00 AM - 01:00 PM',
+    room: 'Room 108',
+    registrationOpen: '2026-11-01',
+    registrationDeadline: '2026-12-10',
+    instructions: 'Bring Student ID card and Admit Card.',
+    status: 'Upcoming',
+  });
+
+  await ExamSchedule.create({
+    courseId: createdCourseMap.get('CSE 215') || 'c306',
+    courseCode: 'CSE 215',
+    courseName: 'Computer Architecture and Organization',
+    examDate: '2026-12-27',
+    examTime: '10:00 AM - 01:00 PM',
+    room: 'Room 304',
+    registrationOpen: '2026-11-01',
+    registrationDeadline: '2026-12-11',
+    instructions: 'Bring Student ID card and Admit Card.',
+    status: 'Upcoming',
+  });
+
+  // Explicit initial Retake records for Arif Rahman
   await Retake.create({
     studentId: '220101',
     courseId: createdCourseMap.get('CSE 225') || 'c405',
@@ -480,22 +656,6 @@ export async function seedDatabase(force = false) {
     status: 'Pending',
   });
 
-  await Retake.create({
-    studentId: '220107',
-    courseId: createdCourseMap.get('CSE 213') || 'c303',
-    courseCode: 'CSE 213',
-    courseName: 'Digital Logic Design',
-    credit: 3.0,
-    semesterNumber: 3,
-    previousGrade: 'D',
-    previousGradePoint: 2.0,
-    previousMarks: 42,
-    eligibility: 'Improvement Eligible',
-    registrationStatus: 'Registration Open',
-    attemptCount: 1,
-    status: 'Pending',
-  });
-
   // Notifications
   await Notification.create({
     studentId: '220101',
@@ -515,8 +675,20 @@ export async function seedDatabase(force = false) {
     link: '/retake',
   });
 
+  // Sync retake eligibility and academic summaries for all students
   const allStudents = await Student.find();
   for (const st of allStudents) {
+    const syncedRetakes = await RetakeService.syncStudentRetakes(st.studentId);
+    if (st.studentId !== '220101' && syncedRetakes.length > 0) {
+      await Notification.create({
+        studentId: st.studentId,
+        title: `Retake / Improvement Eligible (${syncedRetakes.length} Course${syncedRetakes.length > 1 ? 's' : ''})`,
+        message: `${syncedRetakes.map(r => `${r.courseCode} (${r.previousGrade})`).join(', ')} eligible under PUST Sec 14.B.`,
+        type: 'retake_eligible',
+        isRead: false,
+        link: '/retake',
+      });
+    }
     await CgpaService.recalculateStudentAcademicSummary(st.studentId);
   }
 

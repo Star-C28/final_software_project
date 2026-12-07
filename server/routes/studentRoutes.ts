@@ -166,7 +166,7 @@ router.get('/:id/retakes', authenticateToken, async (req: AuthenticatedRequest, 
       return res.status(403).json({ success: false, message: 'Access denied.' });
     }
 
-    const retakes = await Retake.find({ studentId: student.studentId });
+    const retakes = await RetakeService.syncStudentRetakes(student.studentId);
     res.json({ success: true, count: retakes.length, data: retakes });
   } catch (err: any) {
     res.status(500).json({ success: false, message: 'Failed to fetch retakes.' });

@@ -1,9 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   RotateCcw,
-  Calendar,
-  MapPin,
-  Clock,
   CheckCircle2,
   FileText,
   Printer,
@@ -12,7 +9,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { api } from '../../services/api';
-import { ExamScheduleItem, RetakeItem, RetakePolicy } from '../../types';
+import { RetakeItem, RetakePolicy } from '../../types';
 import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
@@ -28,7 +25,6 @@ export function RetakeCenterPage({ onNavigate, showToast }: RetakeCenterPageProp
   const { refreshNotifications } = useNotifications();
   const [retakes, setRetakes] = useState<RetakeItem[]>([]);
   const [policy, setPolicy] = useState<RetakePolicy | null>(null);
-  const [schedules, setSchedules] = useState<ExamScheduleItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const [selectedRetake, setSelectedRetake] = useState<RetakeItem | null>(null);
@@ -41,14 +37,12 @@ export function RetakeCenterPage({ onNavigate, showToast }: RetakeCenterPageProp
     if (!student?.studentId) return;
     setIsLoading(true);
     try {
-      const [retRes, polRes, schRes] = await Promise.all([
+      const [retRes, polRes] = await Promise.all([
         api.getStudentRetakes(student.studentId),
         api.getRetakePolicy(),
-        api.getExamSchedules(),
       ]);
       setRetakes(retRes.data || []);
       setPolicy(polRes.data);
-      setSchedules(schRes.data || []);
     } catch (err) {
       console.error('Failed to fetch retake center data:', err);
     } finally {
@@ -161,12 +155,12 @@ export function RetakeCenterPage({ onNavigate, showToast }: RetakeCenterPageProp
                     </div>
                     <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                       <p className="text-slate-500">Exam Date</p>
-                      <p className="font-bold text-slate-800 mt-0.5">{item.examDate || '18 Dec 2026'}</p>
+                      <p className="font-bold text-slate-800 mt-0.5">{item.examDate || 'TBD'}</p>
                     </div>
                     <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                      <p className="text-slate-500">Room / Time</p>
+                      <p className="text-slate-500">Room</p>
                       <p className="font-bold text-slate-800 mt-0.5 truncate">
-                        {item.examRoom || 'CSE-401'}
+                        {item.examRoom || 'TBD'}
                       </p>
                     </div>
                   </div>
@@ -207,41 +201,6 @@ export function RetakeCenterPage({ onNavigate, showToast }: RetakeCenterPageProp
               </div>
             );
           })}
-        </div>
-      )}
-
-      {/* Upcoming Exam Schedules */}
-      {schedules.length > 0 && (
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 bg-slate-50/70">
-            <h2 className="text-base font-extrabold text-slate-900">Upcoming Retake Examination Schedule</h2>
-          </div>
-          <div className="divide-y divide-slate-100">
-            {schedules.map(sch => (
-              <div key={sch._id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-bold text-slate-900">
-                    <span className="font-mono text-emerald-700">{sch.courseCode}</span> — {sch.courseName}
-                  </p>
-                  <p className="text-xs text-slate-500 mt-0.5">{sch.instructions}</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 shrink-0">
-                  <span className="inline-flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-emerald-700" />
-                    {sch.examDate}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-emerald-700" />
-                    {sch.examTime}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-emerald-700" />
-                    {sch.room}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       )}
 

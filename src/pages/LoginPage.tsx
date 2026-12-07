@@ -4,23 +4,10 @@ import { useAuth } from '../context/AuthContext';
 import { UniversityLogo } from '../components/common/UniversityLogo';
 import { parseStudentRoll } from '../utils/rollParser';
 
-interface DemoAccount {
-  roll: string;
-  name: string;
-  session: string;
-}
-
-const DEMO_STUDENTS: DemoAccount[] = [
-  { roll: '220101', name: 'Arif Rahman', session: '2021-22' },
-  { roll: '230102', name: 'Tanvir Ahmed', session: '2022-23' },
-  { roll: '240105', name: 'Sabrina Islam', session: '2023-24' },
-  { roll: '250103', name: 'Nafisa Chowdhury', session: '2024-25' },
-];
-
 export function LoginPage() {
-  const { login, demoLogin } = useAuth();
-  const [rollInput, setRollInput] = useState('220101');
-  const [password, setPassword] = useState('student123');
+  const { login } = useAuth();
+  const [rollInput, setRollInput] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -38,20 +25,6 @@ export function LoginPage() {
       await login(rollInput.trim(), password);
     } catch (err: any) {
       setError(err.message || 'Invalid Student Roll or password.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleQuickDemo = async (roll: string) => {
-    setError('');
-    setRollInput(roll);
-    setPassword('student123');
-    setIsSubmitting(true);
-    try {
-      await demoLogin(roll);
-    } catch (err: any) {
-      setError(err.message || 'Sign in failed.');
     } finally {
       setIsSubmitting(false);
     }
@@ -89,7 +62,7 @@ export function LoginPage() {
                 type="text"
                 value={rollInput}
                 onChange={e => setRollInput(e.target.value)}
-                placeholder="e.g. 220101"
+                placeholder="Enter 6-digit roll"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition-all"
               />
             </div>
@@ -146,31 +119,6 @@ export function LoginPage() {
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
-
-        <div className="mt-6 pt-5 border-t border-slate-200">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5 text-center">
-            Demo Rolls
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {DEMO_STUDENTS.map(acc => (
-              <button
-                key={acc.roll}
-                type="button"
-                disabled={isSubmitting}
-                onClick={() => handleQuickDemo(acc.roll)}
-                className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-left transition-all cursor-pointer disabled:opacity-50"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-extrabold text-emerald-800">
-                    {acc.roll}
-                  </span>
-                  <span className="text-[10px] font-semibold text-slate-500">{acc.session}</span>
-                </div>
-                <p className="text-xs font-semibold text-slate-800 truncate mt-0.5">{acc.name}</p>
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );

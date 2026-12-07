@@ -1,0 +1,8 @@
+{
+  "name": "PUST ResultTrack",
+  "description": "Pabna University of Science and Technology student academic profile, semester grade sheets, YGPA/CGPA tracking, and retake center.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
